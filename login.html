@@ -299,12 +299,13 @@ async function init() {
   }
 
   const params = new URLSearchParams(window.location.search);
-  const token = params.get('token');
+  const hash = new URLSearchParams(window.location.hash.slice(1));   // server posílá token za # (neodchází na server ani v Referer)
+  const token = hash.get('token') || params.get('token');
   const error = params.get('error');
 
   // Ať token/error nezůstane viset v URL historii prohlížeče
   if (token || error) {
-    window.history.replaceState({}, '', window.location.pathname);
+    window.history.replaceState({}, '', window.location.pathname);   // i bez # (token)
   }
 
   if (error) {
