@@ -684,7 +684,7 @@ window.tenChrome(localStorage.getItem('marek_theme') === 'light');
   .msg-files .chip { font-size: 11px; }
 
   /* ── MARKETING ── */
-  #btn-marketing {
+  #btn-marketing, #btn-memory {
     display: none;
     width: 100%;
     align-items: center;
@@ -700,15 +700,24 @@ window.tenChrome(localStorage.getItem('marek_theme') === 'light');
     cursor: pointer;
     transition: background 0.15s;
   }
-  #btn-marketing.visible { display: flex; }
-  #btn-marketing:hover, #btn-marketing.active { background: var(--surface2); }
-  #btn-marketing svg { width: 15px; height: 15px; color: var(--text-dim); flex-shrink: 0; }
+  #btn-marketing.visible, #btn-memory { display: flex; }
+  #btn-marketing:hover, #btn-marketing.active, #btn-memory:hover, #btn-memory.active { background: var(--surface2); }
+  #btn-marketing svg, #btn-memory svg { width: 15px; height: 15px; color: var(--text-dim); flex-shrink: 0; }
 
-  #marketing-view { display: none; flex: 1; overflow-y: auto; padding: 20px; }
-  #main.view-marketing #marketing-view { display: block; }
+  #marketing-view, #memory-view { display: none; flex: 1; overflow-y: auto; padding: 20px; }
+  #main.view-marketing #marketing-view, #main.view-memory #memory-view { display: block; }
   #main.view-marketing #messages-wrap,
   #main.view-marketing #input-area,
-  #main.view-marketing #mode-toggle { display: none; }
+  #main.view-marketing #mode-toggle,
+  #main.view-memory #messages-wrap,
+  #main.view-memory #input-area,
+  #main.view-memory #mode-toggle { display: none; }
+  .mem-hint { font-size: 13px; color: var(--text-dim); line-height: 1.5; margin: 0 0 12px; }
+  .mem-row { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; border-top: 1px solid var(--border); }
+  .mem-row:first-child { border-top: 0; }
+  .mem-row span { flex: 1; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; }
+  .mem-row button { background: var(--surface2); border: none; border-radius: 999px; padding: 6px 12px; color: var(--text); font-family: inherit; font-size: 13px; cursor: pointer; flex-shrink: 0; }
+  .mem-row button:hover { background: var(--border); }
   .mk-wrap { max-width: 720px; margin: 0 auto; }
   .mk-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 16px; }
   .mk-card h2 { font-size: 15px; font-weight: 600; margin: 0 0 12px; }
@@ -1099,8 +1108,8 @@ window.tenChrome(localStorage.getItem('marek_theme') === 'light');
   #btn-new-chat { background: var(--accent); border: none; color: #fff; border-radius: 12px; padding: 10px 14px; font-weight: 600; }
   #btn-new-chat:hover { background: #d41d0a; border: none; }
   #btn-new-chat svg { color: #fff; }
-  #btn-marketing { border-radius: 12px; border-color: transparent; background: var(--surface2); padding: 10px 14px; }
-  #btn-marketing:hover, #btn-marketing.active { background: color-mix(in srgb, var(--accent) 14%, var(--surface2)); }
+  #btn-marketing, #btn-memory { border-radius: 12px; border-color: transparent; background: var(--surface2); padding: 10px 14px; }
+  #btn-marketing:hover, #btn-marketing.active, #btn-memory:hover, #btn-memory.active { background: color-mix(in srgb, var(--accent) 14%, var(--surface2)); }
   .chat-item { border-radius: 12px; padding: 10px 12px; }
   .chat-item.active { background: color-mix(in srgb, var(--accent) 14%, transparent); box-shadow: inset 3px 0 0 var(--accent); }
   .logo-mark { border-radius: 10px; overflow: hidden; }
@@ -1117,7 +1126,7 @@ window.tenChrome(localStorage.getItem('marek_theme') === 'light');
   @media (max-width: 700px) {
     #messages { padding: 0 10px; }
     .msg-body { max-width: 84%; }
-    #marketing-view { padding: 14px; }
+    #marketing-view, #memory-view { padding: 14px; }
     .mk-tl li { grid-template-columns: 1fr; }
     .mk-tl .when small { display: inline; margin-left: 6px; }
   }
@@ -1164,6 +1173,12 @@ window.tenChrome(localStorage.getItem('marek_theme') === 'light');
         <path d="M3 11l18-8v18L3 13z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/>
       </svg>
       Marketing
+    </button>
+    <button id="btn-memory" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+      </svg>
+      Paměť
     </button>
   </div>
   <div class="sidebar-section-label">Konverzace</div>
@@ -1236,6 +1251,17 @@ window.tenChrome(localStorage.getItem('marek_theme') === 'light');
         </svg>
         Internet
       </button>
+    </div>
+  </div>
+
+  <div id="memory-view">
+    <div class="mk-wrap">
+      <div class="mk-card">
+        <h2>Co si o tobě Marek pamatuje</h2>
+        <p class="mem-hint">Je to jen mezi vámi dvěma: vidíš to ty a Marek, nikdo další, ani skupina. Marek si sem zapisuje stálé věci, které mu o sobě řekneš. Napiš mu v chatu „zapamatuj si…“, nebo tu cokoli smaž.</p>
+        <div id="mem-list"></div>
+        <div class="mk-panel-actions"><button type="button" class="primary" id="mem-clear">Smazat vše</button></div>
+      </div>
     </div>
   </div>
 
@@ -1388,6 +1414,7 @@ const db   = getDatabase(app);
 let currentUser   = null;
 // AI volá Cloud Function chatMarek — API klíč zůstává na serveru (/gemini_config je pro klienty zavřený)
 const CHAT_MAREK_URL = "https://chatmarek-etp6s2ynnq-uc.a.run.app";
+const MAREK_MEMORY_URL = "https://us-central1-base-39f52.cloudfunctions.net/marekMemory";
 const MAREK_MARKETING_URL = "https://us-central1-base-39f52.cloudfunctions.net/marekMarketing";
 const MAREK_UPLOAD_URL = "https://us-central1-base-39f52.cloudfunctions.net/marekUpload";
 const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
@@ -2172,13 +2199,46 @@ document.getElementById('mk-plans').addEventListener('click', async e => {
 let lastChatTitle = 'Nový chat';
 function setView(v) {
   const main = document.getElementById('main');
-  const mk = v === 'marketing';
-  if (mk === main.classList.contains('view-marketing')) return;
-  main.classList.toggle('view-marketing', mk);
-  document.getElementById('btn-marketing').classList.toggle('active', mk);
-  if (mk) { lastChatTitle = $chatTitle.textContent; $chatTitle.textContent = 'Marketing'; }
-  else $chatTitle.textContent = lastChatTitle;
+  const cur = main.classList.contains('view-marketing') ? 'marketing' : main.classList.contains('view-memory') ? 'memory' : 'chat';
+  if (v === cur) return;
+  main.classList.toggle('view-marketing', v === 'marketing');
+  main.classList.toggle('view-memory', v === 'memory');
+  document.getElementById('btn-marketing').classList.toggle('active', v === 'marketing');
+  document.getElementById('btn-memory').classList.toggle('active', v === 'memory');
+  if (cur === 'chat') lastChatTitle = $chatTitle.textContent;
+  $chatTitle.textContent = v === 'marketing' ? 'Marketing' : v === 'memory' ? 'Paměť' : lastChatTitle;
+  if (v === 'memory') memCall('list');
 }
+
+// ── PAMĚŤ: soukromé poznámky Marka o přihlášeném členovi (server: marekMemory) ──
+async function memCall(action, id) {
+  const list = document.getElementById('mem-list');
+  try {
+    const idToken = await auth.currentUser.getIdToken();
+    const res = await fetch(MAREK_MEMORY_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${idToken}` },
+      body: JSON.stringify({ action, id })
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || 'Paměť se nepodařilo načíst.');
+    const items = data.items || [];
+    list.innerHTML = items.length
+      ? items.map(m => `<div class="mem-row"><span>${escHtml(m.text)}</span><button type="button" data-id="${escHtml(m.id)}">Zapomenout</button></div>`).join('')
+      : '<div class="mk-empty">Marek si zatím nic nepamatuje. Řekni mu v chatu „zapamatuj si…“.</div>';
+    document.getElementById('mem-clear').style.display = items.length ? '' : 'none';
+  } catch (e) { showToast(e.message); }
+}
+document.getElementById('btn-memory').addEventListener('click', () => {
+  setView('memory');
+  $sidebar.classList.remove('open'); $sidebarOverlay.classList.remove('open');
+});
+document.getElementById('mem-list').addEventListener('click', e => {
+  const b = e.target.closest('button[data-id]'); if (b) memCall('delete', b.dataset.id);
+});
+document.getElementById('mem-clear').addEventListener('click', () => {
+  if (confirm('Smazat všechno, co si o tobě Marek pamatuje? Nejde to vrátit.')) memCall('clear');
+});
 
 document.getElementById('btn-new-chat').addEventListener('click', () => {
   setView('chat');
